@@ -1,11 +1,267 @@
+@import "@xyflow/react/dist/style.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Line clamp utility */
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+@layer base {
+  html,
+  body {
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #f7f7f5;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Subtle custom scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.65);
+}
+
+/* React Flow polish */
+.react-flow__pane {
+  cursor: grab;
+}
+
+.react-flow__pane:active {
+  cursor: grabbing;
+}
+
+.react-flow__node {
+  cursor: pointer;
+}
+
+.react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 6px !important;
+  height: 6px !important;
+  min-width: 6px !important;
+  min-height: 6px !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.react-flow__minimap {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
   overflow: hidden;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* Declarative highlight marks for Highlight-to-Branch */
+.quote-branch-mark {
+  background-color: rgba(254, 243, 199, 0.85);
+  border-bottom: 1.5px solid rgba(217, 119, 6, 0.6);
+  border-radius: 3px;
+  padding: 0.05em 0.12em;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.quote-branch-mark:hover {
+  background-color: rgba(253, 230, 138, 0.95);
+  border-bottom-color: #b45309;
+}
+
+/* Crisp light-mode syntax highlighting for rehype-highlight */
+.hljs {
+  color: #1e293b;
+  background: transparent;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #64748b;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #7c3aed;
+  font-weight: 500;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr {
+  color: #0369a1;
+}
+
+.hljs-string,
+.hljs-doctag {
+  color: #047857;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: #4338ca;
+  font-weight: 600;
+}
+
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-built_in,
+.hljs-builtin-name {
+  color: #b45309;
+}
+
+.hljs-tag,
+.hljs-name,
+.hljs-attribute {
+  color: #be123c;
+}
+
+.hljs-regexp,
+.hljs-link {
+  color: #0f766e;
+}
+
+.hljs-symbol,
+.hljs-bullet {
+  color: #6d28d9;
+}
+
+.hljs-meta {
+  color: #64748b;
+}
+
+.hljs-deletion {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.hljs-addition {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Readable Markdown prose tweaks inside NodeDrawer */
+.mind-prose {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: #1e293b;
+}
+
+.mind-prose h1,
+.mind-prose h2,
+.mind-prose h3,
+.mind-prose h4 {
+  color: #0f172a;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 1.25em;
+  margin-bottom: 0.55em;
+}
+
+.mind-prose h1 {
+  font-size: 1.25rem;
+}
+
+.mind-prose h2 {
+  font-size: 1.125rem;
+}
+
+.mind-prose h3 {
+  font-size: 1rem;
+}
+
+.mind-prose p {
+  margin-top: 0.65em;
+  margin-bottom: 0.65em;
+}
+
+.mind-prose p:first-child {
+  margin-top: 0;
+}
+
+.mind-prose ul,
+.mind-prose ol {
+  margin-top: 0.5em;
+  margin-bottom: 0.75em;
+  padding-left: 1.35em;
+}
+
+.mind-prose li {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+}
+
+.mind-prose blockquote {
+  border-left: 3px solid #cbd5e1;
+  background-color: #f8fafc;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: #475569;
+  font-style: normal;
+  margin: 0.75em 0;
+}
+
+.mind-prose :not(pre) > code {
+  background-color: #f1f5f9;
+  color: #334155;
+  padding: 0.15em 0.38em;
+  border-radius: 5px;
+  font-size: 0.86em;
+  font-weight: 500;
+}
+
+.mind-prose :not(pre) > code::before,
+.mind-prose :not(pre) > code::after {
+  content: none;
+}
+
+.mind-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88em;
+  margin: 0.9em 0;
+}
+
+.mind-prose th,
+.mind-prose td {
+  border: 1px solid #e2e8f0;
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+
+.mind-prose th {
+  background-color: #f8fafc;
+  font-weight: 600;
+  color: #334155;
+}
+
+.mind-prose hr {
+  border-color: #e2e8f0;
+  margin: 1.15em 0;
 }

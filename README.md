@@ -1,222 +1,64 @@
-# AI 对话思维导图
+# AI Mapping v2
 
-一个基于 Next.js 和 AI 的智能对话思维导图工具，将 AI 对话以可视化的树状结构呈现，支持多模型对比、分支探索和实时交互。
+基于 **Next.js 16 + React 19 + `@xyflow/react` + Dagre + DeepSeek** 重构的思维导图式分叉对话工作台。
 
-![AI Mapping](https://img.shields.io/badge/Next.js-16.0-black?style=flat-square&logo=next.js)
-![React](https://img.shields.io/badge/React-19.2-blue?style=flat-square&logo=react)
-![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-green?style=flat-square&logo=mongodb)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)
+围绕一个核心主题与 AI 深度探讨，在任意节点自由分叉，并在回复正文中**划词继续讨论（Highlight-to-Branch）**，让每一次追问自然长成一张清晰、可回溯的知识思维导图。
 
-## ✨ 核心功能
+## 核心特性
 
-### 💬 智能对话
-- **多 AI 模型支持**：集成 OpenRouter，支持 Google Gemini、Claude、DeepSeek 等主流 AI 模型
-- **实时流式响应**：打字机效果展示 AI 回复，提供流畅的交互体验
-- **上下文连续**：保持对话历史，支持深入的分支探索
+- **1 节点 = 1 轮完整问答**：每个节点卡片呈现短标题、自动提炼摘要、模型与状态角标及子分支折叠控制；节点完成后由 `deepseek-flash` 后台异步提炼标题与要点摘要。
+- **自动排版思维导图画布**：基于 `@xyflow/react` v12 与 `@dagrejs/dagre` 自动计算无重叠布局，支持 `LR`（横向思维导图）/ `TB`（纵向树）一键切换、主线路径高亮、节点搜索、折叠子树、小地图与一键重排。
+- **划词继续讨论（Highlight-to-Branch）**：在右侧阅读抽屉的 AI 回复正文内划选任意片段，弹出不溢出视口的悬浮工具条：
+  - **继续深挖**：携带划词与主线上下文一键长出子分支；
+  - **举例解释**：一键让 AI 结合上下文举例通俗解释；
+  - **提问分叉**：挂载划词引用条并聚焦底部输入框发起自定义追问；
+  - **双向高亮回跳**：连线中点展示划词胶囊标签，原文通过纯声明式 Rehype `<mark>` 插件保留柔和标记，点击即可回跳对应子分支（无 DOM 暴力改写冲突）。
+- **右侧沉浸阅读与追问抽屉**：支持左边界拖拽调宽（`380px–760px`）、面包屑路径导航、「当前节点 / 主线对话流」切换、可折叠 DeepSeek 思考过程区块、代码块一键复制、「从此节点分叉 / 同级另起分支」切换与中断/重试。
+- **零外部数据库 · 本地 IndexedDB 持久化**：所有主题、节点树、选中状态与布局方向自动保存在浏览器 IndexedDB，支持导出/导入 JSON 与导出 Markdown 层级大纲。
 
-### 🌳 可视化思维导图
-- **交互式节点**：通过 ReactFlow 实现拖拽、缩放、编辑等丰富交互
-- **多种布局**：支持树状、径向、力导向等多种布局方式
-- **智能定位**：自动计算节点位置，避免视觉重叠
-- **快捷键支持**：Tab 键快速添加子节点，提升操作效率
+## 技术栈
 
-### 💾 数据持久化
-- **自动保存**：对话内容 3 秒后自动保存，永不丢失
-- **云端存储**：基于 MongoDB Atlas 的云端存储方案
-- **对话管理**：支持保存、加载、删除对话历史
-- **一键导入导出**：轻松管理和分享思维导图
+- **框架**：Next.js 16 (App Router) · React 19 · TypeScript 5
+- **样式**：Tailwind CSS v3.4 · `@tailwindcss/typography` · 单一 `postcss.config.mjs`
+- **画布**：`@xyflow/react` v12 · `@dagrejs/dagre`
+- **状态与存储**：Zustand · `idb-keyval` (IndexedDB)
+- **Markdown**：`react-markdown` · `remark-gfm` · `rehype-highlight`
+- **模型接口**：DeepSeek 官方 API（`deepseek-flash` 默认推荐 / `deepseek-v4-pro` 深度推理）
 
-### 🎨 现代化 UI
-- **响应式设计**：完美适配桌面和移动设备
-- **深色/浅色主题**：舒适的视觉体验
-- **流畅动画**：基于 Framer Motion 的优雅过渡效果
-- **实时反馈**：优雅的提示和加载状态
+## 环境变量
 
-## 🚀 快速开始
-
-### 环境要求
-- Node.js 18.0 或更高版本
-- npm 或 yarn 包管理器
-
-### 本地开发
-
-1. **克隆项目**
-   ```bash
-   git clone https://github.com/yourusername/ai-mapping.git
-   cd ai-mapping
-   ```
-
-2. **安装依赖**
-   ```bash
-   npm install
-   ```
-
-3. **配置环境变量**
-   ```bash
-   # 复制示例文件
-   cp .env.local.example .env.local
-
-   # 编辑 .env.local，添加必要的 API 密钥
-   MONGODB_URI=mongodb+srv://your-username:your-password@your-cluster.mongodb.net/ai-mapping
-   OPENROUTER_API_KEY=your-openrouter-api-key
-   ```
-
-4. **启动开发服务器**
-   ```bash
-   npm run dev
-   ```
-
-   访问 [http://localhost:3000](http://localhost:3000) 开始使用。
-
-### Docker 部署（可选）
+在本地创建 `.env.local`（或于 Vercel 项目环境变量中配置）：
 
 ```bash
-# 构建镜像
-docker build -t ai-mapping .
+# 必填：DeepSeek 官方 API Key
+DEEPSEEK_API_KEY=sk-your-deepseek-api-key
 
-# 运行容器
-docker run -p 3000:3000 -e OPENROUTER_API_KEY=your-key ai-mapping
+# 可选：自定义 DeepSeek API Base URL，默认 https://api.deepseek.com
+# DEEPSEEK_BASE_URL=https://api.deepseek.com
 ```
 
-## 📦 技术栈
+> 服务端不接受客户端传入任意 `baseURL` 以防止 SSRF。用户也可在页面「API 设置」中可选填写个人 `DEEPSEEK_API_KEY`（仅保存在浏览器 `localStorage`，转发时通过请求头传递，服务端不落盘、不打印）。
 
-### 前端框架
-- **Next.js 16** - React 全栈框架，支持 App Router
-- **React 19** - 最新的 React 版本
-- **TypeScript** - 类型安全的 JavaScript
+## 本地开发
 
-### 可视化与交互
-- **ReactFlow** - 强大的流程图和思维导图库
-- **Framer Motion** - 流畅的动画库
-- **Radix UI** - 无样式的高质量 UI 组件
+```bash
+npm install
+npm run dev
+```
 
-### 状态管理与数据
-- **Zustand** - 轻量级状态管理
-- **MongoDB Atlas** - 云端 NoSQL 数据库
-- **UUID** - 生成唯一标识符
+打开浏览器访问 `http://localhost:3000`。
 
-### AI 集成
-- **OpenRouter API** - 统一的 AI 模型访问接口
-- **AI SDK (Vercel)** - 优化的 AI 集成工具
+### 校验与构建
 
-### 样式与 UI
-- **Tailwind CSS** - 实用优先的 CSS 框架
-- **Lucide React** - 精美的图标库
-- **React Markdown** - Markdown 渲染支持
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## 🎯 使用指南
+## Vercel 部署
 
-### 创建第一个思维导图
+本项目原生适配 Vercel Next.js 部署（无需任何外部数据库）：
 
-1. **开始对话**
-   - 在首页输入你的问题或想法
-   - 选择 AI 模型（推荐使用默认的 Google Gemini）
-
-2. **探索分支**
-   - 点击任意节点旁的 **+** 按钮添加新问题
-   - 使用 **Tab** 键快速创建子节点
-
-3. **组织思维**
-   - 拖拽节点调整位置
-   - 使用右下角的控制面板缩放和居中
-   - 切换不同的布局模式查看效果
-
-4. **保存进度**
-   - 对话会自动保存
-   - 点击右上角的 **Save** 手动保存
-   - 通过 **Options** 菜单管理所有对话
-
-### 高级功能
-
-- **编辑节点内容**：双击任意节点编辑其内容
-- **查看详细回复**：点击助手节点右侧的箭头展开完整回复
-- **缩放和导航**：使用鼠标滚轮或控制面板调整视图
-- **小地图导航**：右下角的小地图帮助快速定位
-
-## 🔧 配置说明
-
-### MongoDB Atlas 配置
-
-1. 创建免费的 [MongoDB Atlas](https://www.mongodb.com/atlas) 账户
-2. 创建免费集群（选择离你最近的区域）
-3. 在 **Database Access** 创建数据库用户
-4. 在 **Network Access** 添加 IP 地址（开发环境可使用 0.0.0.0/0）
-5. 获取连接字符串并添加到环境变量
-
-### OpenRouter API 配置
-
-1. 注册 [OpenRouter](https://openrouter.ai) 账户
-2. 获取 API 密钥
-3. 添加到 `OPENROUTER_API_KEY` 环境变量
-
-### 支持的 AI 模型
-
-- Google Gemini Pro (免费)
-- Claude 3.5 Sonnet
-- DeepSeek Chat
-- GPT-4 Turbo
-- 以及更多...
-
-## 🚀 部署指南
-
-### Vercel 部署（推荐）
-
-1. **连接 GitHub**
-   - 将代码推送到 GitHub
-   - 在 Vercel 导入项目
-
-2. **配置环境变量**
-   - 在 Vercel 项目设置中添加环境变量
-   - 使用 Vercel CLI：`vercel env pull`
-
-3. **自动部署**
-   - 推送代码后自动触发部署
-   - 获得一个自动配置的 HTTPS 域名
-
-### 其他平台部署
-
-项目支持部署到任何支持 Node.js 的平台：
-
-- Netlify
-- Railway
-- DigitalOcean
-- AWS Amplify
-- 自建服务器
-
-## 🤝 贡献指南
-
-欢迎提交 Issue 和 Pull Request！
-
-1. Fork 本仓库
-2. 创建特性分支：`git checkout -b feature/AmazingFeature`
-3. 提交更改：`git commit -m 'Add some AmazingFeature'`
-4. 推送到分支：`git push origin feature/AmazingFeature`
-5. 提交 Pull Request
-
-## 📝 开发计划
-
-- [ ] 📱 移动端优化
-- [ ] 👥 多用户支持和账户系统
-- [ ] 🔄 实时协作功能
-- [ ] 📊 数据分析和导出功能
-- [ ] 🎨 更多主题和自定义选项
-- [ ] 🔍 搜索和过滤功能
-- [ ] 📎 文件和图片支持
-- [ ] 🌐 多语言支持
-
-## 📄 许可证
-
-本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情。
-
-## 🙏 致谢
-
-- [ReactFlow](https://reactflow.dev/) - 强大的流程图库
-- [OpenRouter](https://openrouter.ai/) - AI 模型聚合服务
-- [MongoDB Atlas](https://www.mongodb.com/atlas) - 云端数据库服务
-- [Vercel](https://vercel.com) - 优秀的部署平台
-
----
-
-**享受使用 AI 对话思维导图！** 🚀
-
-如果觉得这个项目有用，请给它一个 ⭐️！
+1. 在 Vercel 项目环境变量中配置 `DEEPSEEK_API_KEY`；
+2. 推送分支即可自动触发 Preview 部署。
