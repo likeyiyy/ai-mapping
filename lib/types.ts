@@ -1,45 +1,67 @@
-// 对话树节点结构
-export interface ConversationNode {
-  id: string;
-  type: 'user' | 'assistant';
-  content: string;
-  model?: string; // AI模型名称
-  parentId: string | null;
-  children: string[]; // 子节点ID数组
-  metadata: {
-    timestamp: Date;
-    tokens?: number;
-    cost?: number;
-  };
-  position?: { x: number; y: number }; // 思维导图中的位置
+export type DeepSeekModelId = "deepseek-flash" | "deepseek-v4-pro";
+
+export type LayoutDirection = "LR" | "TB";
+
+export type BranchMode = "child" | "sibling";
+
+export type QuoteAction = "deep_dive" | "explain" | "custom";
+
+export interface QuoteAnchor {
+  text: string;
+  prefix?: string;
+  suffix?: string;
+  sourceNodeId: string;
+  action: QuoteAction;
 }
 
-// 对话树结构
-export interface ConversationTree {
+export type NodeStatus = "streaming" | "done" | "error" | "stopped";
+
+export interface MindNode {
+  id: string;
+  parentId: string | null;
+  childrenIds: string[];
+  title: string;
+  summary: string;
+  prompt: string;
+  quoteAnchor?: QuoteAnchor;
+  response: string;
+  reasoning?: string;
+  model: DeepSeekModelId;
+  status: NodeStatus;
+  errorMessage?: string;
+  collapsed?: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface MindMapTopic {
   id: string;
   title: string;
-  rootNode: string;
-  nodes: Map<string, ConversationNode>;
-  layout: 'tree' | 'radial' | 'force';
-  createdAt: Date;
-  updatedAt: Date;
-  initialMessage?: string; // 初始消息（用于首次创建会话）
-  initialModel?: string; // 初始模型（用于首次创建会话）
+  rootNodeId: string | null;
+  nodes: Record<string, MindNode>;
+  selectedNodeId: string | null;
+  layoutDirection: LayoutDirection;
+  defaultModel: DeepSeekModelId;
+  createdAt: number;
+  updatedAt: number;
 }
 
-// AI模型配置
-export interface AIModel {
-  id: string;
+export interface ModelInfo {
+  id: DeepSeekModelId;
   name: string;
-  provider: string;
-  maxTokens: number;
-  costPerToken: number;
+  shortName: string;
+  description: string;
+  recommended?: boolean;
 }
 
-// 对话消息
-export interface Message {
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-  timestamp: Date;
-  model?: string;
+export interface ChatStreamEvent {
+  type: "reasoning" | "content" | "done" | "error";
+  text?: string;
+  message?: string;
+}
+
+export interface ExportEnvelope {
+  version: 2;
+  exportedAt: string;
+  topic: MindMapTopic;
 }

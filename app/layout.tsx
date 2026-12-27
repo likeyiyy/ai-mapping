@@ -1,21 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Toaster } from 'react-hot-toast';
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
-  title: "AI 对话思维导图",
-  description: "将AI对话以思维导图的形式可视化，支持多模型对比和分支探索",
+  title: "AI Mapping · 思维导图式分叉对话工作台",
+  description:
+    "基于 DeepSeek 的分叉对话思维导图工作台，支持画布全局探索、划词继续讨论与原文双向回跳。",
 };
 
 export default function RootLayout({
@@ -24,35 +13,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="zh-CN" suppressHydrationWarning className="h-[100dvh] overflow-hidden">
+      <body className="h-[100dvh] overflow-hidden bg-canvas text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
         {children}
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: '#363636',
-              color: '#fff',
-            },
-            success: {
-              duration: 3000,
-              iconTheme: {
-                primary: '#4aed88',
-                secondary: '#fff',
-              },
-            },
-            error: {
-              duration: 5000,
-              iconTheme: {
-                primary: '#ff6b6b',
-                secondary: '#fff',
-              },
-            },
-          }}
-        />
       </body>
     </html>
   );
